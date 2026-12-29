@@ -20,7 +20,11 @@ Tap the settings button in the top right to:
 + Add or remove restaurants in each category, each with an optional cuisine. Tap a restaurant to rename it or change its cuisine. With a Places API key, adding a restaurant shows Google's matches near the category's area with their addresses, so you can tap the right one (for example, which McDonald's). Its cuisine is filled in from Google if you didn't type one. The pin next to an older restaurant confirms its address the same way.
 
 ### Keeping your data
-Your changes are saved on the phone, and app updates never remove them. Android deletes an app's data when it's uninstalled, so to keep everything through a reinstall, go to **Settings > Backup file > Save to a file** and pick a spot like Documents or Google Drive. Every change is then also written to that file. After reinstalling, the app offers to restore from it (or use **Restore** in settings). If your phone's Google backup is on, Android may also restore the data on its own.
+Every change is saved on the phone in the shared Documents folder, as `Documents/RandomRestaurant/random-restaurant.json`. App updates never remove your data, and that file also stays when you uninstall the app.
+
+After a reinstall the app looks there first. Android 11 and newer don't let a reinstalled app open files from its earlier install until you say so, so the app asks you to approve the folder once: tap **Continue**, **Use this folder**, then **Allow**. (Android 10 and older ask for storage access instead.) If there's no file there, you can pick one from somewhere else or start fresh.
+
+To load a file from anywhere else later, go to **Settings > Saved file > Load from a file**. It's copied to the Documents folder, and changes are saved there, not to the file you picked.
 
 ## Get the APK
 Publish a release on GitHub with a tag like `v1.0.5`. The **Android build** GitHub Action builds the app and attaches `random-restaurant-v1.0.5.apk` to that release (it takes a few minutes), and the app's version shows as 1.0.5. Download it from the **Releases** page and install it on your phone (you may need to allow installs from unknown sources).
@@ -37,6 +41,8 @@ Hours come from the Google Places API, which needs an API key:
 3. Give the key to the build:
    + For the GitHub build, add it as a repository secret named `PLACES_API_KEY` (Settings > Secrets and variables > Actions).
    + For a local build, add `PLACES_API_KEY=your-key` to `local.properties`.
+
+Hours are remembered for 24 hours in `Documents/RandomRestaurant/cached-hours.json`, so Google is asked at most once a day per restaurant. If Google can't be reached or the key is out of uses for the day, the app uses the last hours it got, however old.
 
 Without a key the app works as before and shows a note where the hours would be.
 
