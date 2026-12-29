@@ -14,7 +14,7 @@ With a Google Places API key, the app only picks restaurants that are open now o
 Tap the settings button in the top right to:
 
 + Add new categories, and rename or delete them. Each category has an area (like "Columbus, OH") that's added to Google searches so the nearby restaurant is found.
-+ Pick the color of each category's button and its text (choose Edit in the category's menu), and of the I'm Feeling Lucky button.
++ Pick the color of each category's button and its text (choose Edit in the category's menu), and of the I'm Feeling Lucky button. Tap a color to open a color wheel: the ring sets the hue and the triangle the shade, or type hex or RGB values.
 + Hide a category so its button doesn't show on the main screen, without losing its restaurants.
 + Reorder the category tiles by dragging their handles.
 + Add or remove restaurants in each category, each with an optional cuisine. Tap a restaurant to rename it or change its cuisine. With a Places API key, adding a restaurant shows Google's matches near the category's area with their addresses, so you can tap the right one (for example, which McDonald's). Its cuisine is filled in from Google if you didn't type one. The pin next to an older restaurant confirms its address the same way.
@@ -27,9 +27,9 @@ After a reinstall the app looks there first. Android 11 and newer don't let a re
 To load a file from anywhere else later, go to **Settings > Saved file > Load from a file**. It's copied to the Documents folder, and changes are saved there, not to the file you picked.
 
 ## Get the APK
-Publish a release on GitHub with a tag like `v1.0.5`. The **Android build** GitHub Action builds the app and attaches `random-restaurant-v1.0.5.apk` to that release (it takes a few minutes), and the app's version shows as 1.0.5. Download it from the **Releases** page and install it on your phone (you may need to allow installs from unknown sources).
+Publish a release on GitHub with a tag like `v1.0.5`. The **Android build** GitHub Action builds the app and attaches `random-restaurants.apk` to that release (it takes a few minutes), and the app's version shows as 1.0.5. Download it from the **Releases** page and install it on your phone (you may need to allow installs from unknown sources).
 
-Every other push also builds the app: open the run under the repository's **Actions** tab and download the `random-restaurant-debug-apk` artifact.
+Every other push also builds the app: open the run under the repository's **Actions** tab and download the `random-restaurants` artifact, which contains `random-restaurants.apk`.
 
 All builds are signed with the same key (`debug.keystore` in the repo), so a new version installs over the old one and keeps your data.
 

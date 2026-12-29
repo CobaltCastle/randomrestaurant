@@ -1,7 +1,5 @@
 package com.randomrestaurant.app
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -63,7 +60,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -831,9 +827,13 @@ private fun CuisineColorsSection(data: AppData, onChange: (AppData) -> Unit) {
             title = { Text("$cuisine button") },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                    ColorPicker("Button color", buttonColor) { buttonColor = it }
-                    Spacer(Modifier.height(12.dp))
-                    ColorPicker("Text color", textColor) { textColor = it }
+                    ButtonColorPickers(
+                        buttonText = cuisine,
+                        buttonColor = buttonColor,
+                        textColor = textColor,
+                        onButtonColor = { buttonColor = it },
+                        onTextColor = { textColor = it },
+                    )
                     Spacer(Modifier.height(16.dp))
                     Text("Preview", style = MaterialTheme.typography.labelLarge)
                     Spacer(Modifier.height(4.dp))
@@ -881,9 +881,16 @@ private fun LuckySettings(data: AppData, onChange: (AppData) -> Unit) {
         }
         if (expanded) {
             Column(modifier = Modifier.padding(horizontal = 20.dp)) {
-                ColorPicker("Button color", data.luckyButtonColor) { onChange(data.copy(luckyButtonColor = it)) }
-                Spacer(Modifier.height(12.dp))
-                ColorPicker("Text color", data.luckyTextColor) { onChange(data.copy(luckyTextColor = it)) }
+                ButtonColorPickers(
+                    buttonText = "I'm Feeling Lucky",
+                    buttonColor = data.luckyButtonColor,
+                    textColor = data.luckyTextColor,
+                    colors = { button, text ->
+                        luckyButtonColors(data.copy(luckyButtonColor = button, luckyTextColor = text))
+                    },
+                    onButtonColor = { onChange(data.copy(luckyButtonColor = it)) },
+                    onTextColor = { onChange(data.copy(luckyTextColor = it)) },
+                )
             }
         }
     }
@@ -999,9 +1006,13 @@ private fun CategoryDialog(
                 )
 
                 Spacer(Modifier.height(16.dp))
-                ColorPicker("Button color", buttonColor) { buttonColor = it }
-                Spacer(Modifier.height(12.dp))
-                ColorPicker("Text color", textColor) { textColor = it }
+                ButtonColorPickers(
+                    buttonText = name.ifBlank { "Category" },
+                    buttonColor = buttonColor,
+                    textColor = textColor,
+                    onButtonColor = { buttonColor = it },
+                    onTextColor = { textColor = it },
+                )
 
                 Spacer(Modifier.height(16.dp))
                 Text("Preview", style = MaterialTheme.typography.labelLarge)
@@ -1023,39 +1034,4 @@ private fun CategoryDialog(
             TextButton(onClick = onDismiss) { Text("Cancel") }
         },
     )
-}
-
-/** A row of color swatches; "Default" (null) uses the app's theme color. */
-@Composable
-private fun ColorPicker(label: String, selected: Int?, onSelect: (Int?) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-        TextButton(onClick = { onSelect(null) }, enabled = selected != null) {
-            Text(if (selected == null) "Default" else "Use default")
-        }
-    }
-    colorChoices.chunked(6).forEach { row ->
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(vertical = 3.dp),
-        ) {
-            row.forEach { argb ->
-                val isSelected = argb == selected
-                Box(
-                    modifier = Modifier
-                        .size(30.dp)
-                        .clip(CircleShape)
-                        .background(Color(argb))
-                        .border(
-                            width = if (isSelected) 3.dp else 1.dp,
-                            color = if (isSelected) MaterialTheme.colorScheme.onSurface
-                            else MaterialTheme.colorScheme.outline,
-                            shape = CircleShape,
-                        )
-                        .clickable { onSelect(argb) }
-                        .semantics { contentDescription = "Color ${"%08X".format(argb)}" + if (isSelected) ", selected" else "" },
-                )
-            }
-        }
-    }
 }
