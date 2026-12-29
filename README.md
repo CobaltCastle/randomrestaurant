@@ -14,7 +14,7 @@ With a Google Places API key, the app only picks restaurants that are open now o
 Tap the settings button in the top right to:
 
 + Add new categories, and rename or delete them. Each category has an area (like "Columbus, OH") that's added to Google searches so the nearby restaurant is found.
-+ Pick the color of each category's button and its text (choose Edit in the category's menu), and of the I'm Feeling Lucky button.
++ Pick the color of each category's button and its text (choose Edit in the category's menu), and of the I'm Feeling Lucky button. Tap a color to open a color wheel: the ring sets the hue and the triangle the shade, or type hex or RGB values.
 + Hide a category so its button doesn't show on the main screen, without losing its restaurants.
 + Reorder the category tiles by dragging their handles.
 + Add or remove restaurants in each category, each with an optional cuisine. Tap a restaurant to rename it or change its cuisine. With a Places API key, adding a restaurant shows Google's matches near the category's area with their addresses, so you can tap the right one (for example, which McDonald's). Its cuisine is filled in from Google if you didn't type one. The pin next to an older restaurant confirms its address the same way.

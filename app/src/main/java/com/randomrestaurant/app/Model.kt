@@ -55,25 +55,6 @@ const val DEFAULT_TEXT_COLOR: Int = -1 // 0xFFFFFFFF
 /** A fresh install starts empty; people add their own categories in settings. */
 val defaultAppData = AppData(categories = emptyList())
 
-/**
- * Colors offered for buttons and their text, as ARGB: at least three shades each of
- * red, orange, yellow, lime, green, blue, cyan, aqua, purple and pink, then neutrals.
- */
-val colorChoices: List<Int> = listOf(
-    0xFFFF1744, 0xFFF44336, 0xFFB71C1C, // red
-    0xFFFFCC80, 0xFFFF9800, 0xFFE65100, // orange
-    0xFFFFF59D, 0xFFFFEB3B, 0xFFF9A825, // yellow
-    0xFFE6EE9C, 0xFFCDDC39, 0xFF827717, // lime
-    0xFFA5D6A7, 0xFF4CAF50, 0xFF1B5E20, // green
-    0xFF90CAF9, 0xFF1976D2, 0xFF0D47A1, // blue
-    0xFF80DEEA, 0xFF00BCD4, 0xFF006064, // cyan
-    0xFFA7FFEB, 0xFF1DE9B6, 0xFF00897B, // aqua
-    0xFFCE93D8, 0xFF9C27B0, 0xFF4A148C, // purple
-    0xFF7851A9, 0xFFB57EDC, // royal purple, lavender
-    0xFFF8BBD0, 0xFFE91E63, 0xFF880E4F, // pink
-    0xFFFFFFFF, 0xFFBDBDBD, 0xFF616161, 0xFF000000, 0xFF795548, // white, greys, black, brown
-).map { it.toInt() }
-
 /** Cuisine names as people typed them, grouped ignoring case and spacing. */
 fun cuisineKey(cuisine: String): String = cuisine.trim().lowercase()
 
