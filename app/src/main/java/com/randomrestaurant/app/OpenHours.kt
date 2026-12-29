@@ -38,3 +38,9 @@ fun isOpenWithin(periods: List<OpenPeriod>, now: Int, withinMinutes: Int): Boole
             start <= now + withinMinutes && stop > now
         }
     }
+
+/** Splits a line like "Monday: 11:00 AM – 10:00 PM" into the day and its hours. */
+fun splitDayHours(line: String): Pair<String, String> {
+    val colon = line.indexOf(": ")
+    return if (colon < 0) line to "" else line.take(colon) to line.drop(colon + 2).trim()
+}

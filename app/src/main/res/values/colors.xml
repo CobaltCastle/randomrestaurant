@@ -1,3 +1,4 @@
 <resources>
-    <color name="ic_launcher_background">#1976D2</color>
+    <!-- The same as the background in Theme.kt, so launching doesn't flash another color. -->
+    <color name="app_background">#141019</color>
 </resources>

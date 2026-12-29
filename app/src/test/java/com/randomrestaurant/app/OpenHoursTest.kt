@@ -96,4 +96,11 @@ class OpenHoursTest {
             place.periods,
         )
     }
+
+    @Test
+    fun dayAndHoursAreSplitAtTheFirstColon() {
+        assertEquals("Monday" to "11:00 AM – 10:00 PM", splitDayHours("Monday: 11:00 AM – 10:00 PM"))
+        assertEquals("Sunday" to "Closed", splitDayHours("Sunday: Closed"))
+        assertEquals("Open 24 hours" to "", splitDayHours("Open 24 hours"))
+    }
 }
