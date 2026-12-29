@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -29,10 +32,13 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -42,6 +48,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -57,13 +64,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import kotlinx.coroutines.CancellationException
 import java.util.UUID
 
@@ -109,6 +121,22 @@ fun SettingsScreen(
         return true
     }
 
+    val listState = rememberLazyListState()
+    // The order while dragging; it's saved when the category is dropped.
+    var order by remember(categories) { mutableStateOf(categories.map { it.id }) }
+    val ordered = order.mapNotNull { id -> categories.firstOrNull { it.id == id } }
+    val dragState = rememberDragReorderState(
+        listState = listState,
+        canReorder = { key -> categories.any { categoryItemKey(it.id) == key } },
+        onMove = { key, target, after ->
+            val ids = categories.associate { categoryItemKey(it.id) to it.id }
+            val moved = ids[key]
+            val next = ids[target]
+            if (moved != null && next != null) order = order.moveNextTo(moved, next, after)
+        },
+        onDrop = { if (ordered.map { it.id } != categories.map { it.id }) setCategories(ordered) },
+    )
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -129,43 +157,61 @@ fun SettingsScreen(
         },
     ) { padding ->
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
+            // Room at the bottom so the last card isn't covered by the Add category button.
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "picking") {
-                PickingSettings(data, places.isConfigured, onChange)
-                HorizontalDivider()
+                SettingsCard { PickingSettings(data, places.isConfigured, onChange) }
             }
             item(key = "lucky") {
-                LuckySettings(data, onChange)
-                HorizontalDivider()
+                SettingsCard { LuckySettings(data, onChange) }
             }
             item(key = "cuisines") {
-                CuisineColorsSection(data, onChange)
-                HorizontalDivider()
+                SettingsCard { CuisineColorsSection(data, onChange) }
             }
             item(key = "backup") {
-                BackupSettings(backupName, onCreateBackup, onRestoreBackup, onStopBackup)
-                HorizontalDivider()
+                SettingsCard { BackupSettings(backupName, onCreateBackup, onRestoreBackup, onStopBackup) }
             }
-            if (categories.isEmpty()) {
-                item {
+            item(key = "categories") {
+                Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp)) {
+                    Text("Categories", style = MaterialTheme.typography.titleLarge)
                     Text(
-                        "No categories yet. Tap Add category to make one.",
-                        modifier = Modifier.padding(24.dp),
+                        when (categories.size) {
+                            0 -> "No categories yet. Tap Add category to make one."
+                            1 -> "Tap a category to see its restaurants."
+                            else -> "Tap a category to see its restaurants. Drag the handles to reorder."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            categories.forEachIndexed { position, category ->
-                item(key = "header:${category.id}") {
+            items(ordered, key = { categoryItemKey(it.id) }) { category ->
+                val key = categoryItemKey(category.id)
+                val dragging = dragState.draggingKey == key
+                val position = categories.indexOf(category)
+                SettingsCard(
+                    raised = dragging,
+                    modifier = if (dragging) {
+                        Modifier
+                            .zIndex(1f)
+                            .graphicsLayer { translationY = dragState.translation(key) }
+                    } else {
+                        Modifier.animateItem()
+                    },
+                ) {
                     CategoryHeader(
                         category = category,
                         expanded = category.id in expanded,
                         onToggleExpanded = {
                             expanded = if (category.id in expanded) expanded - category.id else expanded + category.id
                         },
+                        dragHandle = Modifier.dragHandle(dragState, key),
                         canMoveUp = position > 0,
                         canMoveDown = position < categories.lastIndex,
                         onMove = { offset -> setCategories(categories.move(position, offset)) },
@@ -182,36 +228,29 @@ fun SettingsScreen(
                             }
                         },
                     )
-                }
-                if (category.id !in expanded) {
-                    item(key = "footer:${category.id}") { HorizontalDivider(modifier = Modifier.padding(top = 8.dp)) }
-                    return@forEachIndexed
-                }
-                itemsIndexed(category.restaurants, key = { i, _ -> "${category.id}:$i" }) { i, restaurant ->
-                    RestaurantRow(
-                        restaurant = restaurant,
-                        canConfirm = places.isConfigured,
-                        onConfirm = { addressSearch = AddressSearch(category.id, restaurant.name, restaurant.cuisine, index = i) },
-                        onEdit = { restaurantEdit = RestaurantEdit(category.id, i) },
-                        onRemove = {
-                            update(category.copy(restaurants = category.restaurants.filterIndexed { j, _ -> j != i }))
-                        },
-                    )
-                }
-                item(key = "footer:${category.id}") {
-                    if (category.restaurants.isEmpty()) {
-                        Text(
-                            "No restaurants yet.",
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    if (category.id in expanded) {
+                        category.restaurants.forEachIndexed { i, restaurant ->
+                            RestaurantRow(
+                                restaurant = restaurant,
+                                canConfirm = places.isConfigured,
+                                onConfirm = { addressSearch = AddressSearch(category.id, restaurant.name, restaurant.cuisine, index = i) },
+                                onEdit = { restaurantEdit = RestaurantEdit(category.id, i) },
+                                onRemove = {
+                                    update(category.copy(restaurants = category.restaurants.filterIndexed { j, _ -> j != i }))
+                                },
+                            )
+                        }
+                        if (category.restaurants.isEmpty()) {
+                            Text(
+                                "No restaurants yet.",
+                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
-                    HorizontalDivider()
                 }
             }
-            // Room so the last rows aren't covered by the Add category button.
-            item { Spacer(Modifier.height(88.dp)) }
         }
     }
 
@@ -331,13 +370,32 @@ fun SettingsScreen(
 
 private const val NEW = "new"
 
+private fun categoryItemKey(id: String) = "category:$id"
+
+/** A rounded card holding one group of settings. */
+@Composable
+private fun SettingsCard(
+    modifier: Modifier = Modifier,
+    raised: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = if (raised) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainer,
+        shadowElevation = if (raised) 6.dp else 0.dp,
+    ) {
+        Column(content = content)
+    }
+}
+
 @Composable
 private fun SectionTitle(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 4.dp),
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp),
     )
 }
 
@@ -349,7 +407,7 @@ private fun PickingSettings(data: AppData, placesConfigured: Boolean, onChange: 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
@@ -381,7 +439,7 @@ private fun PickingSettings(data: AppData, placesConfigured: Boolean, onChange: 
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp),
+                    .padding(horizontal = 20.dp),
             )
         }
     }
@@ -407,11 +465,11 @@ private fun BackupSettings(
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 24.dp),
+            modifier = Modifier.padding(horizontal = 20.dp),
         )
         Spacer(Modifier.height(8.dp))
         Row(
-            modifier = Modifier.padding(horizontal = 24.dp),
+            modifier = Modifier.padding(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OutlinedButton(onClick = onCreateBackup) {
@@ -440,7 +498,7 @@ private fun RestaurantRow(
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clickable(onClick = onEdit)
-            .padding(start = 24.dp, end = 8.dp),
+            .padding(start = 20.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f).padding(vertical = 4.dp)) {
@@ -475,6 +533,7 @@ private fun CategoryHeader(
     category: Category,
     expanded: Boolean,
     onToggleExpanded: () -> Unit,
+    dragHandle: Modifier,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     onMove: (Int) -> Unit,
@@ -492,58 +551,92 @@ private fun CategoryHeader(
         }
     }
 
+    var menuOpen by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 24.dp, end = 4.dp, top = 16.dp),
+            .padding(start = 4.dp, end = 4.dp, top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .clickable(onClick = onToggleExpanded)
-                .padding(vertical = 4.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    category.name,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = if (category.hidden) MaterialTheme.colorScheme.onSurfaceVariant
-                    else MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                Icon(
-                    if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                    contentDescription = if (expanded) "Collapse ${category.name}" else "Expand ${category.name}",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Text(
-                buildString {
-                    append(category.searchArea.ifBlank { "No search area" })
-                    if (category.hidden) append(" · Hidden")
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = dragHandle
+                .size(48.dp)
+                .semantics {
+                    contentDescription = "Reorder ${category.name}"
+                    // Dragging isn't possible with a screen reader, so offer the moves as actions.
+                    customActions = listOfNotNull(
+                        if (canMoveUp) CustomAccessibilityAction("Move up") { onMove(-1); true } else null,
+                        if (canMoveDown) CustomAccessibilityAction("Move down") { onMove(1); true } else null,
+                    )
                 },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_drag_handle),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        IconButton(onClick = { onMove(-1) }, enabled = canMoveUp) {
-            Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Move ${category.name} up")
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .clip(MaterialTheme.shapes.medium)
+                .clickable(onClick = onToggleExpanded)
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    category.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (category.hidden) MaterialTheme.colorScheme.onSurfaceVariant
+                    else MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    buildString {
+                        append(category.searchArea.ifBlank { "No search area" })
+                        append(" · ${category.restaurants.size}")
+                        append(if (category.restaurants.size == 1) " restaurant" else " restaurants")
+                        if (category.hidden) append(" · Hidden")
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                contentDescription = if (expanded) "Collapse ${category.name}" else "Expand ${category.name}",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        IconButton(onClick = { onMove(1) }, enabled = canMoveDown) {
-            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Move ${category.name} down")
-        }
-        IconButton(onClick = onEdit) {
-            Icon(Icons.Filled.Edit, contentDescription = "Edit ${category.name}")
-        }
-        IconButton(onClick = onDelete) {
-            Icon(Icons.Filled.Delete, contentDescription = "Delete ${category.name}")
+        Box {
+            IconButton(onClick = { menuOpen = true }) {
+                Icon(Icons.Filled.MoreVert, contentDescription = "More options for ${category.name}")
+            }
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text("Edit") },
+                    leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
+                    onClick = {
+                        menuOpen = false
+                        onEdit()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text("Delete") },
+                    leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+                    onClick = {
+                        menuOpen = false
+                        onDelete()
+                    },
+                )
+            }
         }
     }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 24.dp, end = 16.dp),
+            .padding(start = 20.dp, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text("Show on main screen", modifier = Modifier.weight(1f))
@@ -553,7 +646,7 @@ private fun CategoryHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 24.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+            .padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -691,7 +784,7 @@ private fun CuisineColorsSection(data: AppData, onChange: (AppData) -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { isOpen = !isOpen }
-                .padding(start = 24.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+                .padding(start = 20.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -712,14 +805,14 @@ private fun CuisineColorsSection(data: AppData, onChange: (AppData) -> Unit) {
                     "No cuisines yet. Tap a restaurant in a category to set its cuisine.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp),
+                    modifier = Modifier.padding(horizontal = 20.dp),
                 )
             } else {
                 Text(
                     "Tap a cuisine to change its colors.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp),
+                    modifier = Modifier.padding(horizontal = 20.dp),
                 )
             }
             cuisines.forEach { cuisine ->
@@ -729,7 +822,7 @@ private fun CuisineColorsSection(data: AppData, onChange: (AppData) -> Unit) {
                     colors = buttonColors(style?.buttonColor, style?.textColor),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 4.dp),
+                        .padding(horizontal = 20.dp, vertical = 4.dp),
                 ) { Text(cuisine) }
             }
         }
@@ -785,16 +878,16 @@ private fun LuckySettings(data: AppData, onChange: (AppData) -> Unit) {
         SectionTitle("I'm Feeling Lucky button")
         Button(
             onClick = { expanded = !expanded },
-            colors = buttonColors(data.luckyButtonColor, data.luckyTextColor),
+            colors = luckyButtonColors(data),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = 20.dp),
         ) { Text("I'm Feeling Lucky") }
         TextButton(onClick = { expanded = !expanded }, modifier = Modifier.padding(start = 12.dp)) {
             Text(if (expanded) "Done changing colors" else "Change colors")
         }
         if (expanded) {
-            Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 20.dp)) {
                 ColorPicker("Button color", data.luckyButtonColor) { onChange(data.copy(luckyButtonColor = it)) }
                 Spacer(Modifier.height(12.dp))
                 ColorPicker("Text color", data.luckyTextColor) { onChange(data.copy(luckyTextColor = it)) }
@@ -922,9 +1015,7 @@ private fun CategoryDialog(
                 Spacer(Modifier.height(4.dp))
                 Button(
                     onClick = {},
-                    colors = categoryButtonColors(
-                        Category("", name, area, emptyList(), buttonColor = buttonColor, textColor = textColor)
-                    ),
+                    colors = buttonColors(buttonColor, textColor),
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(name.ifBlank { "Category" }) }
             }

@@ -76,6 +76,18 @@ class ModelTest {
     }
 
     @Test
+    fun moveNextToPutsAnItemBesideAnother() {
+        val list = listOf("a", "b", "c", "d")
+        assertEquals(listOf("b", "c", "a", "d"), list.moveNextTo("a", "c", after = true))
+        assertEquals(listOf("a", "d", "b", "c"), list.moveNextTo("d", "b", after = false))
+        assertEquals(list, list.moveNextTo("a", "a", after = true))
+        assertEquals(list, list.moveNextTo("a", "missing", after = true))
+        // A drag can ask for the same move again before the screen catches up.
+        val moved = list.moveNextTo("a", "b", after = true)
+        assertEquals(moved, moved.moveNextTo("a", "b", after = true))
+    }
+
+    @Test
     fun googleTypeBecomesCuisine() {
         assertEquals("Mexican", cuisineFromGoogleType("Mexican Restaurant"))
         assertEquals("Pizza", cuisineFromGoogleType("Pizza restaurant"))

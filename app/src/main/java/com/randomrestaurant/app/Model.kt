@@ -1,6 +1,5 @@
 package com.randomrestaurant.app
 
-import androidx.annotation.DrawableRes
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -49,7 +48,7 @@ data class AppData(
 /** A button's colors as ARGB; null uses the default. */
 data class ButtonStyle(val buttonColor: Int? = null, val textColor: Int? = null)
 
-/** Default button color, deep purple (ARGB -11922292), with white text. */
+/** Default button color, deep purple (ARGB -11922292), with white text. Dark mode uses a lighter purple. */
 const val DEFAULT_BUTTON_COLOR: Int = -11922292
 const val DEFAULT_TEXT_COLOR: Int = -1 // 0xFFFFFFFF
 
@@ -86,11 +85,6 @@ fun cuisineFromGoogleType(type: String?): String? {
     return cleaned?.takeIf { it.isNotEmpty() && !it.equals("Restaurant", ignoreCase = true) }
 }
 
-/** Buttons alternate between two icons, in the order the categories are listed. */
-@DrawableRes
-fun categoryIcon(index: Int): Int =
-    if (index % 2 == 0) R.drawable.ic_restaurant else R.drawable.ic_local_dining
-
 /**
  * Adds [restaurant] to [list], with its name trimmed. Returns null when the name is blank
  * or the same restaurant is already there: the same Google place, or for unconfirmed
@@ -118,6 +112,14 @@ fun <T> List<T>.move(from: Int, offset: Int): List<T> {
     val to = from + offset
     if (from !in indices || to !in indices) return this
     return toMutableList().apply { add(to, removeAt(from)) }
+}
+
+/** Moves [item] to just before or [after] [target]. Doing the same move twice changes nothing more. */
+fun <T> List<T>.moveNextTo(item: T, target: T, after: Boolean): List<T> {
+    if (item == target || item !in this || target !in this) return this
+    val rest = this - item
+    val to = rest.indexOf(target) + if (after) 1 else 0
+    return rest.toMutableList().apply { add(to, item) }
 }
 
 // ---- Saving and loading -------------------------------------------------------------

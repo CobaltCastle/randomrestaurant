@@ -1,22 +1,22 @@
 # Random Restaurant
 An Android app to solve the "I don't know, where do you want to eat" issue my wife and I sonetimes have.
 
-The app starts empty: open settings (bottom right) to add your categories and restaurants.
+The app starts empty: open settings (top right) to add your categories and restaurants.
 
-The main screen has two tabs. **Location** has a button for each category (like a part of town). **Cuisine** has a button for each cuisine among your visible restaurants, gathered from all categories. Both tabs have an **I'm Feeling Lucky** button that picks from every category that isn't hidden. Tap a button and the app suggests a random restaurant there. It never suggests the same place twice in a row. For the picked restaurant you get:
+The switch at the top of the main screen has two sides. **Location** has a tile for each category (like a part of town). **Cuisine** has a tile for each cuisine among your visible restaurants, gathered from all categories. The **I'm Feeling Lucky** button at the bottom picks from every category that isn't hidden. Tap a tile and the app shuffles through the names, then suggests a random restaurant there. It never suggests the same place twice in a row. For the picked restaurant you get:
 
 + **Directions**, which opens Google Maps with directions to it.
 + **Menu**, which opens a Google search for its menu.
-+ **Hours** for every day of the week, from Google (needs a Places API key, see below).
++ **Hours** for today, from Google. Tap them to see the whole week (needs a Places API key, see below).
 
 With a Google Places API key, the app only picks restaurants that are open now or open within 30 minutes. You can change the minutes, or turn this off, in settings.
 
-Tap the settings button in the bottom right to:
+Tap the settings button in the top right to:
 
 + Add new categories, and rename or delete them. Each category has an area (like "Columbus, OH") that's added to Google searches so the nearby restaurant is found.
-+ Pick the color of each category's button and its text (tap the pencil next to the category), and of the I'm Feeling Lucky button.
++ Pick the color of each category's button and its text (choose Edit in the category's menu), and of the I'm Feeling Lucky button.
 + Hide a category so its button doesn't show on the main screen, without losing its restaurants.
-+ Reorder the category buttons with the up and down arrows.
++ Reorder the category tiles by dragging their handles.
 + Add or remove restaurants in each category, each with an optional cuisine. Tap a restaurant to rename it or change its cuisine. With a Places API key, adding a restaurant shows Google's matches near the category's area with their addresses, so you can tap the right one (for example, which McDonald's). Its cuisine is filled in from Google if you didn't type one. The pin next to an older restaurant confirms its address the same way.
 
 ### Keeping your data
