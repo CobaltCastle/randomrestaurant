@@ -7,7 +7,7 @@ The switch at the top of the main screen has two sides. **Location** has a tile 
 
 + **Directions**, which opens Google Maps with directions to it.
 + **Menu**, which opens a Google search for its menu.
-+ **Hours** for today, from Google. Tap them to see the whole week (needs a Places API key, see below).
++ **Hours** for today, from Google (needs a Places API key, see below). Tap them to see the whole week.
 
 With a Google Places API key, the app only picks restaurants that are open now or open within 30 minutes. You can change the minutes, or turn this off, in settings.
 

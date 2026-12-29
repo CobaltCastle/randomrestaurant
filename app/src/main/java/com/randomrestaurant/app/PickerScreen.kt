@@ -4,6 +4,7 @@ import android.content.Context
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
@@ -435,13 +436,14 @@ private fun ResultCard(
             AnimatedContent(
                 targetState = title to shuffling,
                 transitionSpec = {
-                    if (targetState.second) {
+                    val transform = if (targetState.second) {
                         (slideInVertically(tween(60)) { it / 2 } + fadeIn(tween(60))) togetherWith
                             (slideOutVertically(tween(60)) { -it / 2 } + fadeOut(tween(60)))
                     } else {
                         (fadeIn() + scaleIn(spring(dampingRatio = 0.5f), initialScale = 0.8f)) togetherWith
                             fadeOut(tween(60))
                     }
+                    transform using SizeTransform(clip = false)
                 },
                 contentAlignment = Alignment.Center,
                 // Screen readers hear the result, not every name flicking past.
@@ -617,7 +619,11 @@ private fun PickedDetails(
             )
         }
         Spacer(Modifier.height(20.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        // With large text the buttons go on separate lines.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             Button(
                 onClick = { openUrl(context, directionsUrl(restaurant.name, where, placeId)) },
                 colors = buttonColors(null, null),
@@ -626,7 +632,7 @@ private fun PickedDetails(
             ) {
                 Icon(Icons.Filled.Place, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Directions")
+                Text("Directions", maxLines = 1, softWrap = false)
             }
             FilledTonalButton(
                 onClick = { openUrl(context, menuUrl(restaurant.name, location.searchArea)) },
@@ -639,7 +645,7 @@ private fun PickedDetails(
                     modifier = Modifier.size(18.dp),
                 )
                 Spacer(Modifier.width(6.dp))
-                Text("Menu")
+                Text("Menu", maxLines = 1, softWrap = false)
             }
         }
         Spacer(Modifier.height(12.dp))
