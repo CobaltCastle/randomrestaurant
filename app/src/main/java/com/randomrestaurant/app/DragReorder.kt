@@ -32,6 +32,7 @@ class DragReorderState(
     private val listState: LazyListState,
     private val scope: CoroutineScope,
     private val canReorder: (key: Any) -> Boolean,
+    private val onStart: () -> Unit,
     private val onMove: (key: Any, target: Any, after: Boolean) -> Unit,
     private val onDrop: () -> Unit,
 ) {
@@ -54,6 +55,9 @@ class DragReorderState(
         job?.cancel()
         draggingKey = key
         top = item.offset.toFloat()
+        // Starting can change the size of other items; this keeps the dragged one where it is.
+        listState.requestScrollToItem(item.index, -item.offset)
+        onStart()
         job = scope.launch {
             // Scrolls the list while the item is held near its top or bottom edge.
             while (isActive) {
@@ -94,8 +98,17 @@ class DragReorderState(
         val key = draggingKey ?: return
         val item = item(key) ?: return
         val others = listState.layoutInfo.visibleItemsInfo.filter { it.key != key && canReorder(it.key) }
-        val passedDown = others.lastOrNull { it.index > item.index && top + item.size > it.offset + it.size / 2f }
-        val passedUp = others.firstOrNull { it.index < item.index && top < it.offset + it.size / 2f }
+        // A place outside the screen would remove the item, and end the drag with it. The list
+        // scrolls when the item is at the edge, so such a place comes into view first.
+        val info = listState.layoutInfo
+        val passedDown = others.lastOrNull {
+            it.index > item.index && top + item.size > it.offset + it.size / 2f &&
+                it.offset + it.size - item.size < info.viewportEndOffset
+        }
+        val passedUp = others.firstOrNull {
+            it.index < item.index && top < it.offset + it.size / 2f &&
+                it.offset + item.size > info.viewportStartOffset
+        }
         val target = passedDown ?: passedUp ?: return
         // Otherwise the list would scroll along with its first visible item when that one moves.
         listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
@@ -111,11 +124,13 @@ class DragReorderState(
 fun rememberDragReorderState(
     listState: LazyListState,
     canReorder: (key: Any) -> Boolean,
+    onStart: () -> Unit,
     onMove: (key: Any, target: Any, after: Boolean) -> Unit,
     onDrop: () -> Unit,
 ): DragReorderState {
     val scope = rememberCoroutineScope()
     val currentCanReorder by rememberUpdatedState(canReorder)
+    val currentOnStart by rememberUpdatedState(onStart)
     val currentOnMove by rememberUpdatedState(onMove)
     val currentOnDrop by rememberUpdatedState(onDrop)
     return remember(listState) {
@@ -123,6 +138,7 @@ fun rememberDragReorderState(
             listState,
             scope,
             { currentCanReorder(it) },
+            { currentOnStart() },
             { key, target, after -> currentOnMove(key, target, after) },
             { currentOnDrop() },
         )

@@ -128,6 +128,8 @@ fun SettingsScreen(
     val dragState = rememberDragReorderState(
         listState = listState,
         canReorder = { key -> categories.any { categoryItemKey(it.id) == key } },
+        // Open categories can be taller than the screen, so close them to make room.
+        onStart = { expanded = emptyList() },
         onMove = { key, target, after ->
             val ids = categories.associate { categoryItemKey(it.id) to it.id }
             val moved = ids[key]
