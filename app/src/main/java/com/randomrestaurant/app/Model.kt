@@ -48,8 +48,8 @@ data class AppData(
 /** A button's colors as ARGB; null uses the default. */
 data class ButtonStyle(val buttonColor: Int? = null, val textColor: Int? = null)
 
-/** Default button color, deep purple (ARGB -11922292), with white text. Dark mode uses a lighter purple. */
-const val DEFAULT_BUTTON_COLOR: Int = -11922292
+/** Default button color, a purple that stands out on the dark background, with white text. */
+const val DEFAULT_BUTTON_COLOR: Int = 0xFF7446C4.toInt()
 const val DEFAULT_TEXT_COLOR: Int = -1 // 0xFFFFFFFF
 
 /** A fresh install starts empty; people add their own categories in settings. */

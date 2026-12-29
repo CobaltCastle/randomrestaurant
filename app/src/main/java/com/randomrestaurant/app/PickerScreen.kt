@@ -322,7 +322,7 @@ fun PickerScreen(
                         onClick = { pick("category:${category.id}", category.name, entries) },
                         modifier = modifier,
                     ) {
-                        Icon(Icons.Filled.Place, contentDescription = null, modifier = Modifier.size(28.dp))
+                        Icon(Icons.Filled.Place, contentDescription = null, modifier = Modifier.size(24.dp))
                     }
                 }
             } else {
@@ -509,14 +509,15 @@ private fun PickTile(
         contentColor = if (enabled) colors.contentColor else colors.disabledContentColor,
         modifier = modifier.semantics { role = Role.Button },
     ) {
-        Column(
+        Row(
             modifier = Modifier
-                .heightIn(min = 120.dp)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
+                .heightIn(min = 72.dp)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             icon()
-            Column(modifier = Modifier.padding(top = 12.dp)) {
+            Spacer(Modifier.width(10.dp))
+            Column {
                 Text(
                     label,
                     style = MaterialTheme.typography.titleMedium,
@@ -541,9 +542,9 @@ private fun PickTile(
 private fun CuisineIcon(cuisine: String) {
     val emoji = cuisineEmoji(cuisine)
     if (emoji != null) {
-        Text(emoji, fontSize = 28.sp, modifier = Modifier.clearAndSetSemantics { })
+        Text(emoji, fontSize = 24.sp, modifier = Modifier.clearAndSetSemantics { })
     } else {
-        Icon(painterResource(R.drawable.ic_restaurant), contentDescription = null, modifier = Modifier.size(28.dp))
+        Icon(painterResource(R.drawable.ic_restaurant), contentDescription = null, modifier = Modifier.size(24.dp))
     }
 }
 

@@ -1,6 +1,5 @@
 package com.randomrestaurant.app
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -8,58 +7,25 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-// Everything is built around the deep purple of the buttons, with amber as the one accent.
+// The app is always dark, whatever the phone is set to.
+// Everything is built around the purple of the buttons, with amber as the one accent.
 // primaryContainer is the solid button purple, and tertiaryContainer the amber.
 private val Amber = Color(0xFFFFB74D)
 private val OnAmber = Color(0xFF3A2100)
 
-private val LightColors = lightColorScheme(
-    primary = Color(DEFAULT_BUTTON_COLOR),
-    onPrimary = Color.White,
-    primaryContainer = Color(DEFAULT_BUTTON_COLOR),
-    onPrimaryContainer = Color.White,
-    inversePrimary = Color(0xFFD3BBFF),
-    secondary = Color(0xFF65558F),
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE6DAFB),
-    onSecondaryContainer = Color(0xFF2A1158),
-    tertiary = Color(0xFF8A5000),
-    onTertiary = Color.White,
-    tertiaryContainer = Amber,
-    onTertiaryContainer = OnAmber,
-    background = Color(0xFFFBF8FF),
-    onBackground = Color(0xFF1D1A24),
-    surface = Color(0xFFFBF8FF),
-    onSurface = Color(0xFF1D1A24),
-    surfaceVariant = Color(0xFFE7E0F0),
-    onSurfaceVariant = Color(0xFF4B4556),
-    surfaceTint = Color(DEFAULT_BUTTON_COLOR),
-    inverseSurface = Color(0xFF322F39),
-    inverseOnSurface = Color(0xFFF5EFFB),
-    outline = Color(0xFF7C7488),
-    outlineVariant = Color(0xFFCDC4DA),
-    surfaceBright = Color(0xFFFBF8FF),
-    surfaceDim = Color(0xFFDDD7E6),
-    surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFF6F1FD),
-    surfaceContainer = Color(0xFFF1EBFA),
-    surfaceContainerHigh = Color(0xFFEBE4F6),
-    surfaceContainerHighest = Color(0xFFE5DDF2),
-)
-
-private val DarkColors = darkColorScheme(
+private val AppColors = darkColorScheme(
     primary = Color(0xFFD3BBFF),
     onPrimary = Color(0xFF3B1080),
-    // Deep purple all but disappears on a dark background, so buttons are lighter here.
-    primaryContainer = Color(0xFF7446C4),
+    primaryContainer = Color(DEFAULT_BUTTON_COLOR),
     onPrimaryContainer = Color.White,
-    inversePrimary = Color(DEFAULT_BUTTON_COLOR),
+    inversePrimary = Color(0xFF4A148C),
     secondary = Color(0xFFCFC0F0),
     onSecondary = Color(0xFF352A55),
     secondaryContainer = Color(0xFF4A3D6E),
@@ -94,10 +60,14 @@ private val AppShapes = Shapes(
     extraLarge = RoundedCornerShape(32.dp),
 )
 
+/** Fraunces, a soft serif, for headings. Its license is in assets/licenses. */
+val HeadingFont = FontFamily(Font(R.font.fraunces_bold, FontWeight.Bold))
+
 private val AppTypography = Typography().run {
     copy(
-        displaySmall = displaySmall.copy(fontWeight = FontWeight.Bold),
-        titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold),
+        displaySmall = displaySmall.copy(fontFamily = HeadingFont, fontWeight = FontWeight.Bold),
+        headlineSmall = headlineSmall.copy(fontFamily = HeadingFont, fontWeight = FontWeight.Bold),
+        titleLarge = titleLarge.copy(fontFamily = HeadingFont, fontWeight = FontWeight.Bold),
         titleMedium = titleMedium.copy(fontWeight = FontWeight.SemiBold),
     )
 }
@@ -105,7 +75,7 @@ private val AppTypography = Typography().run {
 @Composable
 fun RandomRestaurantTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
+        colorScheme = AppColors,
         shapes = AppShapes,
         typography = AppTypography,
         content = content,

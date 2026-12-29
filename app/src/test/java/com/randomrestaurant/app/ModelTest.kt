@@ -104,8 +104,8 @@ class ModelTest {
     }
 
     @Test
-    fun defaultButtonIsDeepPurpleWithWhiteText() {
-        assertEquals(0xFF4A148C.toInt(), DEFAULT_BUTTON_COLOR)
+    fun defaultButtonIsPurpleWithWhiteText() {
+        assertEquals(0xFF7446C4.toInt(), DEFAULT_BUTTON_COLOR)
         assertEquals(0xFFFFFFFF.toInt(), DEFAULT_TEXT_COLOR)
     }
 
