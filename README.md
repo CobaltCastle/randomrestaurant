@@ -23,7 +23,11 @@ Tap the settings button in the bottom right to:
 Your changes are saved on the phone, and app updates never remove them. Android deletes an app's data when it's uninstalled, so to keep everything through a reinstall, go to **Settings > Backup file > Save to a file** and pick a spot like Documents or Google Drive. Every change is then also written to that file. After reinstalling, the app offers to restore from it (or use **Restore** in settings). If your phone's Google backup is on, Android may also restore the data on its own.
 
 ## Get the APK
-Every push runs the **Android build** GitHub Action. Open the run under the repository's **Actions** tab, download the `random-restaurant-debug-apk` artifact, and install `app-debug.apk` on your phone (you may need to allow installs from unknown sources).
+Publish a release on GitHub with a tag like `v1.0.5`. The **Android build** GitHub Action builds the app and attaches `random-restaurant-v1.0.5.apk` to that release (it takes a few minutes), and the app's version shows as 1.0.5. Download it from the **Releases** page and install it on your phone (you may need to allow installs from unknown sources).
+
+Every other push also builds the app: open the run under the repository's **Actions** tab and download the `random-restaurant-debug-apk` artifact.
+
+All builds are signed with the same key (`debug.keystore` in the repo), so a new version installs over the old one and keeps your data.
 
 ## Opening hours (Google Places API key)
 Hours come from the Google Places API, which needs an API key:

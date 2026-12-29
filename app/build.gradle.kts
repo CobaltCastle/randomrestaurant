@@ -23,10 +23,23 @@ android {
         applicationId = "com.randomrestaurant.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1"
+        // CI sets these from the build number and the release tag (e.g. v1.0.5 -> 1.0.5).
+        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 2
+        versionName = System.getenv("VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.1"
 
         buildConfigField("String", "PLACES_API_KEY", "\"$placesApiKey\"")
+    }
+
+    signingConfigs {
+        // A fixed debug key checked into the repo, so every build (local or CI) is
+        // signed the same way and a new APK installs over the old one, keeping its data.
+        // Without it, each CI run would sign with a new random key and updates would fail.
+        getByName("debug") {
+            storeFile = rootProject.file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
