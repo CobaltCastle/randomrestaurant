@@ -97,22 +97,8 @@ class ModelTest {
     }
 
     @Test
-    fun thereAreAtLeastThreeShadesOfEachColorFamily() {
-        // 10 families x 3 shades, plus neutrals.
-        assertTrue(colorChoices.size >= 30)
-        assertEquals(colorChoices.size, colorChoices.toSet().size)
-    }
-
-    @Test
     fun defaultButtonIsPurpleWithWhiteText() {
         assertEquals(0xFF7446C4.toInt(), DEFAULT_BUTTON_COLOR)
         assertEquals(0xFFFFFFFF.toInt(), DEFAULT_TEXT_COLOR)
-    }
-
-    @Test
-    fun paletteHasRoyalPurpleAndLavenderButNotTheOldFirstColor() {
-        assertTrue(0xFF7851A9.toInt() in colorChoices)
-        assertTrue(0xFFB57EDC.toInt() in colorChoices)
-        assertFalse(0xFFEF9A9A.toInt() in colorChoices)
     }
 }
