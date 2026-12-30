@@ -87,11 +87,10 @@ private data class RestaurantEdit(val categoryId: String, val index: Int)
 fun SettingsScreen(
     data: AppData,
     places: PlacesClient,
-    backupName: String?,
+    savesToDocuments: Boolean,
     onChange: (AppData) -> Unit,
-    onCreateBackup: () -> Unit,
-    onRestoreBackup: () -> Unit,
-    onStopBackup: () -> Unit,
+    onAllowDocuments: () -> Unit,
+    onImport: () -> Unit,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -173,8 +172,8 @@ fun SettingsScreen(
             item(key = "cuisines") {
                 SettingsCard { CuisineColorsSection(data, onChange) }
             }
-            item(key = "backup") {
-                SettingsCard { BackupSettings(backupName, onCreateBackup, onRestoreBackup, onStopBackup) }
+            item(key = "saved-file") {
+                SettingsCard { SavedFileSettings(savesToDocuments, onAllowDocuments, onImport) }
             }
             item(key = "categories") {
                 Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp)) {
@@ -445,22 +444,20 @@ private fun PickingSettings(data: AppData, placesConfigured: Boolean, onChange: 
 }
 
 @Composable
-private fun BackupSettings(
-    backupName: String?,
-    onCreateBackup: () -> Unit,
-    onRestoreBackup: () -> Unit,
-    onStopBackup: () -> Unit,
+private fun SavedFileSettings(
+    savesToDocuments: Boolean,
+    onAllowDocuments: () -> Unit,
+    onImport: () -> Unit,
 ) {
     Column(modifier = Modifier.padding(bottom = 12.dp)) {
-        SectionTitle("Backup file")
+        SectionTitle("Saved file")
         Text(
-            if (backupName != null) {
-                "Every change is also saved to $backupName. After reinstalling the app, " +
-                    "tap Restore and pick that file."
+            if (savesToDocuments) {
+                "Every change is saved to $DATA_FILE in Documents/${DocumentsFolder.FOLDER} on this phone. " +
+                    "It stays there if you uninstall the app, and is found again when you reinstall."
             } else {
-                "Android deletes an app's data when it's uninstalled. Save a backup file " +
-                    "(for example in Documents or Google Drive) to keep your categories and " +
-                    "restaurants through a reinstall. Updates never remove your data."
+                "Your restaurants are only saved inside the app, and would be lost if you uninstall it. " +
+                    "Allow access to Documents/${DocumentsFolder.FOLDER} to keep them there too."
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -471,15 +468,8 @@ private fun BackupSettings(
             modifier = Modifier.padding(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OutlinedButton(onClick = onCreateBackup) {
-                Text(if (backupName == null) "Save to a file" else "Change file")
-            }
-            OutlinedButton(onClick = onRestoreBackup) { Text("Restore") }
-        }
-        if (backupName != null) {
-            TextButton(onClick = onStopBackup, modifier = Modifier.padding(start = 12.dp)) {
-                Text("Stop saving to the file")
-            }
+            if (!savesToDocuments) Button(onClick = onAllowDocuments) { Text("Allow access") }
+            OutlinedButton(onClick = onImport) { Text("Load from a file") }
         }
     }
 }

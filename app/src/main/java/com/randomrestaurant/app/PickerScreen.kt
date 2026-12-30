@@ -126,6 +126,7 @@ fun PickerScreen(
     val scrollState = rememberScrollState()
     // The last pick for each button, so the same place never comes up twice in a row.
     val lastPicks = remember { mutableStateMapOf<String, String>() }
+    var picks by remember { mutableStateOf(0) }
     val lookups = remember { mutableStateMapOf<String, HoursState>() }
 
     val location = categories.firstOrNull { it.id == pickedCategoryId }
@@ -135,15 +136,14 @@ fun PickerScreen(
         restaurant.placeId ?: searchQuery(restaurant.name, location.searchArea)
     } else null
 
-    LaunchedEffect(lookupKey) {
+    LaunchedEffect(lookupKey, picks) {
         if (restaurant == null || location == null || lookupKey == null) return@LaunchedEffect
         if (!places.isConfigured) {
             lookups[lookupKey] = HoursState.NotConfigured
             return@LaunchedEffect
         }
-        val cached = lookups[lookupKey]
-        if (cached is HoursState.Loaded || cached is HoursState.NotFound) return@LaunchedEffect
-        lookups[lookupKey] = HoursState.Loading
+        // Hours already on screen stay there while checking that they're still current.
+        if (lookups[lookupKey] !is HoursState.Loaded) lookups[lookupKey] = HoursState.Loading
         lookups[lookupKey] = try {
             places.lookUp(restaurant, location.searchArea)
                 ?.let { HoursState.Loaded(it) } ?: HoursState.NotFound
@@ -158,6 +158,7 @@ fun PickerScreen(
 
     fun select(poolKey: String, entry: Entry) {
         lastPicks[poolKey] = entry.key
+        picks++
         pickedCategoryId = entry.category.id
         pickedName = entry.restaurant.name
         pickedPlaceId = entry.restaurant.placeId
